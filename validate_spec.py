@@ -104,6 +104,27 @@ def validate_spec():
     icon_path = os.path.join(project_root, 'image', 'Car.ico')
     icon_ok = check_file_exists(icon_path, '程序图标')
     print()
+
+    # 5.5 检查 PySide6 的关键运行库。onedir 包如果缺少这些文件，
+    # 启动时会在 `from PySide6.QtWidgets` 处报 DLL load failed。
+    print("5.5 检查 Qt 运行库文件...")
+    try:
+        import PySide6
+        pyside6_dir = os.path.dirname(PySide6.__file__)
+    except ImportError:
+        pyside6_dir = ''
+    qt_runtime_files = [
+        os.path.join(pyside6_dir, 'QtWidgets.pyd'),
+        os.path.join(pyside6_dir, 'Qt6Widgets.dll'),
+        os.path.join(pyside6_dir, 'Qt6Core.dll'),
+        os.path.join(pyside6_dir, 'Qt6Gui.dll'),
+    ] if pyside6_dir else []
+    qt_ok = bool(qt_runtime_files) and all(os.path.isfile(path) for path in qt_runtime_files)
+    if qt_ok:
+        print(f"  [OK] PySide6 QtWidgets/Core/Gui 运行库: {pyside6_dir}")
+    else:
+        print("  [FAIL] PySide6 Qt 运行库不完整，请重新安装 requirements.txt")
+    print()
     
     # 6. 检查依赖
     print("6. 检查 Python 依赖...")
@@ -122,6 +143,8 @@ def validate_spec():
         'pygame': 'pygame',
         'pyttsx3': 'pyttsx3',
         'edge-tts': 'edge_tts',
+        'pywin32': 'win32com.client',
+        'zstandard': 'zstandard',
         'PyInstaller': 'PyInstaller',
     }
     
@@ -154,6 +177,9 @@ def validate_spec():
     
     if not icon_ok:
         issues.append("[WARN] 图标文件不存在（会使用默认图标）")
+
+    if not qt_ok:
+        issues.append("[FAIL] PySide6 Qt 运行库不完整")
     
     if missing:
         issues.append(f"[WARN] 缺失 {len(missing)} 个依赖包")

@@ -39,6 +39,8 @@ class ITSBuilder:
             'pygame',
             'pyttsx3',
             'edge-tts',
+            'pywin32',
+            'zstandard',
             'pyinstaller'
         ]
         
@@ -173,7 +175,7 @@ class ITSBuilder:
             result = subprocess.run(cmd, check=True)
             
             # 检查输出
-            output_exe = self.dist_dir / self.output_name
+            output_exe = self.dist_dir / "ITS 智能座舱测试系统" / self.output_name
             if output_exe.exists():
                 self.print_success("打包完成！")
                 
@@ -296,6 +298,19 @@ ITS 智能座舱测试系统.exe
                 return False
         
         # 4. 打包
+        self.print_info("构建独立语音压测台...")
+        voice_bench_builder = self.project_root / "build_voice_benches.py"
+        try:
+            subprocess.run(
+                [sys.executable, str(voice_bench_builder)],
+                cwd=self.project_root,
+                check=True,
+            )
+            self.print_success("独立语音压测台构建完成")
+        except subprocess.CalledProcessError as e:
+            self.print_error(f"独立语音压测台构建失败：{e}")
+            return False
+
         if not self.build(debug=debug, noconfirm=True):
             return False
         
