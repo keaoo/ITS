@@ -79,6 +79,21 @@ class TestExecutor:
     STEP_BOARD_BASELINE_FIELDS_8797 = tuple(
         label for label, _command, _value_type in STEP_BOARD_RESULT_COMMANDS_8797
     )
+    ICEBOX_STATUS_INSTRUCTION_NAME_8797 = "冰箱状态"
+    ICEBOX_STATUS_QUERY_COMMAND_8797 = (
+        'adb shell "echo '
+        'c3FsaXRlMyAvZGF0YS91c2VyLzAvY29tLmJhbm1hLmNhcmNvbnRyb2xzZXJ2aWNlL2RhdGFiYXNlcy9wcm9maWxlX2RhdGFiYXNlLmRiICJzZWxlY3Qga2V5LHZhbHVlLGlzVmFsaWQsaXNFeGlzdCBmcm9tIHByb2ZpbGVfZGF0YSB3aGVyZSBrZXkgbGlrZSAnSUNFQk9YXyUnIG9yZGVyIGJ5IGtleTsi '
+        '| base64 -d | su 0 sh"'
+    )
+    ICEBOX_STATUS_BASELINE_FIELDS_8797 = (
+        "ICEBOX_CHILD_LOCK",
+        "ICEBOX_CTRL_MODE",
+        "ICEBOX_DOOR_CTRL",
+        "ICEBOX_LOCK_HOLD_FRIDGE_SWITCH",
+        "ICEBOX_LOCK_HOLD_FRIDGE_TIME",
+        "ICEBOX_POWER_STATUS",
+        "ICEBOX_TEMP_SET",
+    )
     REAR_SHADE_INSTRUCTION_NAMES_8797 = {
         "\u6253\u5f00\u540e\u906e\u9633\u5e18",
         "\u5173\u95ed\u540e\u906e\u9633\u5e18",
@@ -875,6 +890,92 @@ class TestExecutor:
         ),
     }
 
+    LIGHT_STATUS_READ_COMMANDS_8797 = {
+        "灯光-灯光状态": (
+            "灯光状态",
+            "Vehicle.Body.Lights.ComboLightSwitchStatus",
+        ),
+        "灯光-智能远光灯开关状态": (
+            "智能远光灯开关状态",
+            "Vehicle.Body.Lights.Beam.IsIHCEnable",
+        ),
+        "灯光-迎宾灯开关状态": (
+            "迎宾灯开关状态",
+            "Vehicle.Body.Lights.DLP.WelcomeMode",
+        ),
+        "灯光-迎宾光毯开关状态": (
+            "迎宾光毯开关状态",
+            "Vehicle.Body.Lights.WelcomeLamp.IsOn",
+        ),
+        "灯光-慢行灯开关状态": (
+            "慢行灯开关状态",
+            "Vehicle.Body.Lights.ManoeuvringLamp.IsOn",
+        ),
+        "灯光-辅助远光开关状态": (
+            "辅助远光开关状态",
+            "Vehicle.Body.Lights.Beam.High.IsEnhanceActive",
+        ),
+        "灯光-大灯延时关闭": (
+            "大灯延时关闭状态",
+            "Vehicle.Body.Lights.IsFollowMeHomeEnabled",
+        ),
+        "灯光-大灯高度": (
+            "大灯高度",
+            "Vehicle.Body.Lights.Beam.HeightLevel",
+        ),
+        "灯光-开门照明开关状态": (
+            "开门照明开关状态",
+            "Vehicle.Cabin.Light.Spotlight.IsDoorOpenActivationEnabled",
+        ),
+        "灯光-阅读灯亮度": (
+            "阅读灯亮度",
+            "Vehicle.Cabin.Light.Spotlight.Row1.DriverSide.Brightness.DefaultLevel",
+        ),
+        "灯光-猎鹰智慧灯光开关状态": (
+            "猎鹰智慧灯光开关状态",
+            "Vehicle.Body.Lights.DLP.IsSceneEnabled",
+        ),
+    }
+
+    AMBIENT_LIGHT_STATUS_READ_COMMANDS_8797 = {
+        "氛围灯-总开关状态": {
+            "result_label": "氛围灯总开关状态",
+            "signal": "Vehicle.Cabin.Light.AmbientLight.Switch",
+        },
+        "氛围灯-全区域亮度": {
+            "result_label": "氛围灯全区域亮度",
+            "signal": "Vehicle.Cabin.Light.AmbientLight.AllArea.Brightness",
+            "sigval_fields": (
+                "Area1Bright",
+                "Area2Bright",
+                "Area3Bright",
+                "Area4Bright",
+            ),
+        },
+        "氛围灯-全区域颜色": {
+            "result_label": "氛围灯全区域颜色",
+            "signal": "Vehicle.Cabin.Light.AmbientLight.AllArea.Color",
+            "sigval_fields": (
+                "Area1Color",
+                "Area2Color",
+                "Area3Color",
+                "Area4Color",
+            ),
+        },
+        "氛围灯-呼吸模式": {
+            "result_label": "氛围灯呼吸模式",
+            "signal": "Vehicle.Cabin.Light.AmbientLight.BreathMode",
+        },
+        "氛围灯-音乐随动状态": {
+            "result_label": "氛围灯音乐随动状态",
+            "signal": "Vehicle.Cabin.Light.AmbientLight.MusicIntractStatus",
+        },
+        "氛围灯-驾驶辅助开关状态": {
+            "result_label": "氛围灯驾驶辅助开关状态",
+            "signal": "Vehicle.Cabin.Light.AmbientLight.IsDoorOpenWarningEnabled",
+        },
+    }
+
     # 8797 当前已确认沿用 8295 执行逻辑的指令白名单。
     # 8295 不做限制，继续使用完整内置指令表。
     PLATFORM_INSTRUCTION_NAMES = {
@@ -893,11 +994,15 @@ class TestExecutor:
             "亮屏检测",
             "等待",
             "机器人上锁",
-            "机器人解锁开门",
+            "机器人解锁",
+            "机器人开门",
             "机器人上车关门",
             "机器人正负30度",
             "机器人正负60度",
             "机器人正负90度",
+            "车窗全开",
+            "车窗全关",
+            "车窗通风",
             "打开后备箱",
             "关闭后备箱",
             "打开空调",
@@ -922,7 +1027,10 @@ class TestExecutor:
             *STEERING_WHEEL_HEATING_VALUES_8797,
             *DRIVING_MODE_READ_COMMANDS_8797,
             *DRIVE_AND_LOCK_READ_COMMANDS_8797,
+            *LIGHT_STATUS_READ_COMMANDS_8797,
+            *AMBIENT_LIGHT_STATUS_READ_COMMANDS_8797,
             STEP_BOARD_STATUS_INSTRUCTION_NAME_8797,
+            ICEBOX_STATUS_INSTRUCTION_NAME_8797,
             *SEAT_SCENE_INSTRUCTION_NAMES_8797,
             *DRIVER_SEAT_POSITION_VALUES_8797,
             *DRIVER_SEAT_HEATING_VALUES_8797,
@@ -4610,6 +4718,20 @@ class TestExecutor:
                 ],
                 "tolerance": 0
             },
+            "机器人解锁": {
+                "robot_command": "unlock",  # 机器人指令
+                "wait_seconds": 5,           # 动作后等待时间
+                "result_cmds": [],           # 8797 平台读取配置在 _get_instruction_config 中覆盖
+                "tolerance": 0,
+                "platforms": ("8797",),
+            },
+            "机器人开门": {
+                "robot_command": "opendoor",  # 机器人指令
+                "wait_seconds": 50,             # 保留原解锁开门动作的等待时间
+                "result_cmds": [],              # 8797 平台读取配置在 _get_instruction_config 中覆盖
+                "tolerance": 0,
+                "platforms": ("8797",),
+            },
             "机器人解锁开门": {
                 "robot_command": "unlockopen",  # 机器人指令
                 "wait_seconds": 50,              # 动作后等待时间
@@ -4617,7 +4739,8 @@ class TestExecutor:
                     ("锁状态", "adb -host shell vapisend -get ctrl.lock.lock_status"),
                     ("主驾门状态", "adb -host shell vapisend -get ctrl.door.driver_door_status"),
                 ],
-                "tolerance": 0
+                "tolerance": 0,
+                "platforms": ("8295",),
             },
             "机器人上车关门": {
                 "robot_command": "closedoor",  # 机器人指令
@@ -4755,6 +4878,41 @@ class TestExecutor:
             "tolerance": 3,
             "platforms": ("8797",),
         }
+        self.instructions[self.ICEBOX_STATUS_INSTRUCTION_NAME_8797] = {
+            "wait_seconds": 0,
+            "skip_read_wait": True,
+            "read_timeout": 15,
+            "result_parser": "icebox_profile_status",
+            "result_cmds": [
+                (
+                    self.ICEBOX_STATUS_INSTRUCTION_NAME_8797,
+                    self.ICEBOX_STATUS_QUERY_COMMAND_8797,
+                )
+            ],
+            "baseline_fields": self.ICEBOX_STATUS_BASELINE_FIELDS_8797,
+            "save_baseline_fields_only": True,
+            "exact_compare_fields": ("*",),
+            "tolerance": 0,
+            "platforms": ("8797",),
+        }
+        for instruction_name in self.LIGHT_STATUS_READ_COMMANDS_8797:
+            if instruction_name not in self.instructions:
+                self.instructions[instruction_name] = {
+                    "wait_seconds": 0,
+                    "skip_read_wait": True,
+                    "result_cmds": [],
+                    "tolerance": 0,
+                    "platforms": ("8797",),
+                }
+        for instruction_name in self.AMBIENT_LIGHT_STATUS_READ_COMMANDS_8797:
+            if instruction_name not in self.instructions:
+                self.instructions[instruction_name] = {
+                    "wait_seconds": 0,
+                    "skip_read_wait": True,
+                    "result_cmds": [],
+                    "tolerance": 0,
+                    "platforms": ("8797",),
+                }
         self.instructions[self.MIRROR_POSITION_INSTRUCTION_NAME_8295] = {
             "wait_seconds": 0,
             "result_cmds": [
@@ -4897,7 +5055,58 @@ class TestExecutor:
         if not isinstance(config, dict):
             return config
 
-        if (
+        if self.vehicle_platform == "8797" and canonical_name in {
+            "机器人上锁",
+            "机器人解锁",
+            "机器人开门",
+            "机器人上车关门",
+        }:
+            # 8797 使用 Vehicle 信号；8295 继续沿用旧版 ctrl.* 信号。
+            robot_result_configs = {
+                "机器人上锁": (
+                    "lock",
+                    5,
+                    ("锁状态", "adb shell vapisend -get Vehicle.LockSystem.LockStatus"),
+                ),
+                "机器人解锁": (
+                    "unlock",
+                    5,
+                    None,
+                ),
+                "机器人开门": (
+                    "opendoor",
+                    50,
+                    (
+                        "主驾门状态",
+                        "adb shell vapisend -get Vehicle.Cabin.Door.Row1.DriverSide.Status",
+                    ),
+                ),
+                "机器人上车关门": (
+                    "closedoor",
+                    8,
+                    (
+                        "主驾门状态",
+                        "adb shell vapisend -get Vehicle.Cabin.Door.Row1.DriverSide.Status",
+                    ),
+                ),
+            }
+            robot_command, wait_seconds, result_cmd = robot_result_configs[canonical_name]
+            config = dict(config)
+            config.update({
+                "robot_command": robot_command,
+                "wait_seconds": wait_seconds,
+                "result_cmds": [result_cmd] if result_cmd else [],
+                "baseline_fields": (result_cmd[0],) if result_cmd else (),
+                "tolerance": 0,
+                "platforms": ("8797",),
+            })
+            if result_cmd:
+                # 只提取 sigVal 后面的值，日志和基准结果不保留整段返回体。
+                config["result_parser"] = "sigval_value"
+            else:
+                # 机器人解锁只执行 TCP 动作，不读取车辆锁状态，也不建立读取基准。
+                config.pop("result_parser", None)
+        elif (
             self.vehicle_platform == "8797"
             and canonical_name == self.STEP_BOARD_STATUS_INSTRUCTION_NAME_8797
         ):
@@ -5191,6 +5400,59 @@ class TestExecutor:
             })
             if canonical_name == "驾驶-强制纯电开关":
                 config["enum_switch_active_value"] = "FORCE_EV"
+        elif (
+            self.vehicle_platform == "8797"
+            and canonical_name in self.LIGHT_STATUS_READ_COMMANDS_8797
+        ):
+            result_label, signal = self.LIGHT_STATUS_READ_COMMANDS_8797[canonical_name]
+            config = dict(config)
+            config.pop("execute_cmd", None)
+            config.update({
+                "wait_seconds": 0,
+                "skip_read_wait": True,
+                "result_cmds": [
+                    (
+                        result_label,
+                        f"adb shell vapisend -get {signal}",
+                    )
+                ],
+                "result_parser": "sigval_value",
+                "exact_compare_fields": ("*",),
+                "tolerance": 0,
+                "platforms": ("8797",),
+            })
+        elif (
+            self.vehicle_platform == "8797"
+            and canonical_name in self.AMBIENT_LIGHT_STATUS_READ_COMMANDS_8797
+        ):
+            ambient_config = self.AMBIENT_LIGHT_STATUS_READ_COMMANDS_8797[canonical_name]
+            result_label = ambient_config["result_label"]
+            signal = ambient_config["signal"]
+            sigval_fields = tuple(ambient_config.get("sigval_fields", ()))
+            config = dict(config)
+            config.pop("execute_cmd", None)
+            config.update({
+                "wait_seconds": 0,
+                "skip_read_wait": True,
+                "result_cmds": [
+                    (
+                        result_label,
+                        f"adb shell vapisend -get {signal}",
+                    )
+                ],
+                "baseline_fields": sigval_fields or (result_label,),
+                "save_baseline_fields_only": True,
+                "exact_compare_fields": ("*",),
+                "tolerance": 0,
+                "platforms": ("8797",),
+            })
+            if sigval_fields:
+                config.update({
+                    "result_parser": "sigval_json_fields",
+                    "sigval_fields": sigval_fields,
+                })
+            else:
+                config["result_parser"] = "sigval_value"
         elif self.vehicle_platform == "8797" and canonical_name == "踩刹车":
             config = dict(config)
             config.update({
@@ -7552,6 +7814,100 @@ class TestExecutor:
             print(f"命令失败: {cmd}\n错误: {e}")
             return None
 
+    def run_adb_icebox_profile_status_cmd(self, cmd, config=None):
+        """读取并解析冰箱数据库的 key|value|isValid|isExist 输出。"""
+        config = config or {}
+        try:
+            timeout = float(config.get("read_timeout", 15))
+        except (TypeError, ValueError):
+            timeout = 15
+
+        try:
+            result = subprocess.run(
+                cmd,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+        except Exception as exc:
+            print(f"冰箱状态读取异常: {exc}")
+            return None
+
+        output = "\n".join(
+            part.strip()
+            for part in (result.stdout, result.stderr)
+            if part and part.strip()
+        )
+        if result.returncode != 0:
+            print(
+                f"冰箱状态读取失败: 返回码={result.returncode}, "
+                f"输出={output or '(空)'}"
+            )
+            return None
+        if not output:
+            print("冰箱状态读取失败: 返回内容为空")
+            return None
+
+        values = {}
+        unavailable = []
+        malformed = []
+        seen_keys = set()
+        for raw_line in self._strip_ansi_sequences(output).splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            if not line.startswith("ICEBOX_"):
+                malformed.append(line)
+                continue
+
+            parts = [part.strip() for part in line.split("|")]
+            if len(parts) != 4:
+                malformed.append(line)
+                continue
+            key, raw_value, is_valid_text, is_exist_text = parts
+            if (
+                not re.fullmatch(r"ICEBOX_[A-Z0-9_]+", key)
+                or is_valid_text not in {"0", "1"}
+                or is_exist_text not in {"0", "1"}
+                or not raw_value
+                or key in seen_keys
+            ):
+                malformed.append(line)
+                continue
+            seen_keys.add(key)
+
+            if is_valid_text != "1" or is_exist_text != "1":
+                unavailable.append(
+                    f"{key}={raw_value} "
+                    f"(isValid={is_valid_text}, isExist={is_exist_text})"
+                )
+                continue
+            values[key] = self._parse_number_like(raw_value)
+
+        if malformed:
+            print("冰箱状态解析失败，存在异常输出:")
+            for line in malformed:
+                print(f"  {line}")
+            return None
+
+        required_fields = tuple(config.get("baseline_fields", ()))
+        missing_fields = [field for field in required_fields if field not in values]
+        if missing_fields:
+            print(f"冰箱状态读取失败，缺少有效字段: {missing_fields}")
+            if unavailable:
+                print("冰箱不可用字段:")
+                for item in unavailable:
+                    print(f"  {item}")
+            return None
+
+        if unavailable:
+            print("冰箱不可用字段（不保存到基准）:")
+            for item in unavailable:
+                print(f"  {item}")
+
+        return {field: values[field] for field in required_fields}
+
     def run_adb_connected_camera_status_cmd(self, cmd):
         """解析 busctl 返回的 JSON 字符串，读取首个已连接摄像头的 status。"""
         output = self.run_adb_raw_cmd(cmd)
@@ -7690,41 +8046,26 @@ class TestExecutor:
         """只读采集左右电动踏板的状态与位置。"""
         results = {}
         failures = []
-        raw_outputs = []
 
         print(">>> 只读查询: 电动踏板状态")
         for label, command, value_type in self.STEP_BOARD_RESULT_COMMANDS_8797:
-            value, raw_sigval, raw_output, error = self.run_adb_sigval_detailed_cmd(
+            value, raw_sigval, _raw_output, error = self.run_adb_sigval_detailed_cmd(
                 command, config
             )
-            raw_outputs.append(
-                f"[{label}]\n{raw_output if raw_output else '(无返回内容)'}"
-            )
 
-            side = "左侧" if label.startswith("左侧") else "右侧"
             if error:
                 results[label] = None
-                if value_type == "status":
-                    results[f"{side}踏板原始状态 sigVal"] = None
-                    results[f"{side}踏板中文状态"] = "读取失败"
-                else:
-                    results[f"{side}踏板原始位置 sigVal"] = None
                 failures.append(f"{label}: {error}")
                 continue
 
             if value_type == "status":
                 status_value = str(value).strip().upper()
-                chinese_status = self.STEP_BOARD_STATUS_VALUES_8797.get(status_value)
-                results[f"{side}踏板原始状态 sigVal"] = raw_sigval
-                if chinese_status is None:
+                if status_value not in self.STEP_BOARD_STATUS_VALUES_8797:
                     results[label] = None
-                    results[f"{side}踏板中文状态"] = "解析失败"
                     failures.append(f"{label}: 无法识别状态值 {raw_sigval}")
                 else:
                     results[label] = status_value
-                    results[f"{side}踏板中文状态"] = chinese_status
             else:
-                results[f"{side}踏板原始位置 sigVal"] = raw_sigval
                 if isinstance(value, bool) or not isinstance(value, (int, float)):
                     results[label] = None
                     failures.append(f"{label}: 位置不是有效数字 {raw_sigval}")
@@ -7734,15 +8075,13 @@ class TestExecutor:
                 else:
                     results[label] = value
 
-        results["原始 vapisend 返回内容"] = "\n\n".join(raw_outputs)
         if failures:
             error_text = "；".join(failures)
             print(f"❌ 电动踏板状态读取失败: {error_text}")
             return (
                 results,
                 config.get("tolerance", 3),
-                f"电动踏板状态读取失败: {error_text}\n"
-                f"原始 vapisend 返回内容:\n{results['原始 vapisend 返回内容']}",
+                f"电动踏板状态读取失败: {error_text}",
             )
 
         return results, config.get("tolerance", 3), None
@@ -8616,6 +8955,7 @@ class TestExecutor:
                 retry_interval = float(config.get("read_retry_interval", 0.5))
                 parse_key_values = bool(config.get("parse_key_values") or config.get("parser") == "key_value")
                 parse_sigval_json_fields = config.get("result_parser") == "sigval_json_fields"
+                parse_icebox_profile = config.get("result_parser") == "icebox_profile_status"
                 for attempt in range(1, read_retries + 1):
                     if config.get("result_parser") == "connected_camera_status":
                         value = self.run_adb_connected_camera_status_cmd(cmd)
@@ -8623,6 +8963,8 @@ class TestExecutor:
                         value = self.run_adb_electric_steering_wheel_position_cmd(cmd, config)
                     elif config.get("result_parser") == "mirror_position_8295":
                         value = self.run_adb_mirror_position_cmd(cmd, config)
+                    elif parse_icebox_profile:
+                        value = self.run_adb_icebox_profile_status_cmd(cmd, config)
                     elif parse_key_values:
                         value = self.run_adb_key_values_cmd(cmd, config)
                     elif parse_sigval_json_fields:
@@ -8637,15 +8979,15 @@ class TestExecutor:
                         value = self.run_adb_raw_cmd(cmd)
                     else:
                         value = self.run_adb_cmd(cmd)
-                    if ((parse_key_values or parse_sigval_json_fields) and value) or (
-                        not parse_key_values and not parse_sigval_json_fields and value is not None
+                    if ((parse_key_values or parse_sigval_json_fields or parse_icebox_profile) and value) or (
+                        not parse_key_values and not parse_sigval_json_fields and not parse_icebox_profile and value is not None
                     ):
                         break
                     if attempt < read_retries:
                         print(f"[读取] {name} 第 {attempt}/{read_retries} 次未获取到，{retry_interval:g}s 后重试")
                         if not self.interruptible_sleep(retry_interval):
                             return None, config["tolerance"], "测试已停止"
-                if parse_key_values or parse_sigval_json_fields:
+                if parse_key_values or parse_sigval_json_fields or parse_icebox_profile:
                     if isinstance(value, dict) and value:
                         print(f"[读取] {name} 的键值结果: {value}")
                         for key, val in value.items():
@@ -8985,27 +9327,18 @@ class TestExecutor:
                     )
                 side_result = f"失败（{'；'.join(reasons)}）"
 
-            actual[f"{side}踏板目标位置"] = target_position
-            actual[f"{side}踏板位置偏差"] = position_diff
-            actual[f"{side}踏板校验结果"] = side_result
             details[f"{side}踏板校验结果"] = {
                 "status": "pass" if side_pass else "fail",
                 "msg": side_result,
             }
 
             summary_items.extend([
-                f"{side}踏板原始状态 sigVal={actual.get(f'{side}踏板原始状态 sigVal')}",
-                f"{side}踏板中文状态={actual.get(f'{side}踏板中文状态')}",
-                f"{side}踏板原始位置 sigVal={actual.get(f'{side}踏板原始位置 sigVal')}",
-                f"{side}踏板目标位置={target_position}",
-                f"{side}踏板位置偏差={position_diff}",
+                f"{side}踏板状态={actual_status}",
+                f"{side}踏板位置={actual_position}",
                 f"{side}踏板校验结果={side_result}",
             ])
 
-        raw_output = actual.get("原始 vapisend 返回内容", "")
         summary = "；".join(summary_items)
-        if raw_output:
-            summary += f"\n原始 vapisend 返回内容:\n{raw_output}"
         return {
             "all_pass": all_pass,
             "details": details,
