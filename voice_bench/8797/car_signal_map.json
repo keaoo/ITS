@@ -1,0 +1,617 @@
+[
+  {
+    "match": "关闭前风挡除霜|关闭前除霜|取消前风挡除霜",
+    "signal": "Vehicle.Cabin.HVAC.IsFrontDefrosterActive",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "前风挡除霜|前除霜|前挡.{0,4}除霜",
+    "signal": "Vehicle.Cabin.HVAC.IsFrontDefrosterActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "关闭后风挡除霜|关闭后除霜|取消后风挡除霜",
+    "signal": "Vehicle.Cabin.HVAC.IsRearDefrosterActive",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "后风挡除霜|后除霜|后挡.{0,4}除霜",
+    "signal": "Vehicle.Cabin.HVAC.IsRearDefrosterActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "关闭后排空调|关后排空调",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row2.IsAirConditioningActive",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "打开后排空调|开后排空调",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row2.IsAirConditioningActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "打开全部车窗|打开所有车窗|全开车窗",
+    "signal": "Vehicle.Cabin.Door.Row1.DriverSide.Window.Position",
+    "expect": [
+      "100"
+    ]
+  },
+  {
+    "match": "后排.{0,10}?(关闭|关).{0,6}加热",
+    "signal": "Vehicle.Cabin.Seat.Row2.DriverSide.HeatingLevel",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "后排.{0,10}加热",
+    "signal": "Vehicle.Cabin.Seat.Row2.DriverSide.HeatingLevel",
+    "expect": [
+      "!0"
+    ]
+  },
+  {
+    "match": "后排.{0,10}?(关闭|关).{0,6}通风",
+    "signal": "Vehicle.Cabin.Seat.Row2.DriverSide.VentilationLevel",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "后排.{0,10}通风",
+    "signal": "Vehicle.Cabin.Seat.Row2.DriverSide.VentilationLevel",
+    "expect": [
+      "!0"
+    ]
+  },
+  {
+    "match": "座椅.{0,6}?(调高|高一点|升高)",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.HeightPercent",
+    "expect": [
+      ">prev"
+    ]
+  },
+  {
+    "match": "空调.{0,4}?经济模式",
+    "signal": "Vehicle.Cabin.HVAC.IsEconomyModeActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "关闭经济模式|退出经济模式",
+    "signal": "Vehicle.Cabin.HVAC.IsEconomyModeActive",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "打开空调自动模式|空调自动模式",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.IsAutoModeActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "打开制冷模式|开启制冷",
+    "signal": "Vehicle.Cabin.HVAC.IsCompressorActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?空调|空调关(?:掉|闭)?",
+    "signal": "Vehicle.Cabin.HVAC.IsAirConditioningActive",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "打开空调|开空调|开启空调",
+    "signal": "Vehicle.Cabin.HVAC.IsAirConditioningActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?AC|AC关(?:掉|闭)?",
+    "signal": "Vehicle.Cabin.HVAC.IsCompressorActive",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "打开AC|开启AC|开AC",
+    "signal": "Vehicle.Cabin.HVAC.IsCompressorActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "内循环",
+    "signal": "Vehicle.Cabin.HVAC.RecirculationMode",
+    "expect": [
+      "RECIRCULATION"
+    ]
+  },
+  {
+    "match": "外循环",
+    "signal": "Vehicle.Cabin.HVAC.RecirculationMode",
+    "expect": [
+      "FRESH"
+    ]
+  },
+  {
+    "match": "自动循环",
+    "signal": "Vehicle.Cabin.HVAC.RecirculationMode",
+    "expect": [
+      "AUTO"
+    ]
+  },
+  {
+    "match": "吹脸|吹面",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.Driver.AirDistributionModes",
+    "expect": [
+      "FACE*"
+    ]
+  },
+  {
+    "match": "吹脚",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.Driver.AirDistributionModes",
+    "expect": [
+      "*FOOT*"
+    ]
+  },
+  {
+    "match": "吹窗|除雾|除霜|前挡",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.Driver.AirDistributionModes",
+    "expect": [
+      "*DEFROST*"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?后排出风",
+    "signal": "Vehicle.Cabin.HVAC.Ventilator.Row2.IsOpen",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "打开后排出风|开后排出风",
+    "signal": "Vehicle.Cabin.HVAC.Ventilator.Row2.IsOpen",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?温度同步|关闭温度分区",
+    "signal": "Vehicle.Cabin.HVAC.IsDualZoneSyncActive",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "温度同步",
+    "signal": "Vehicle.Cabin.HVAC.IsDualZoneSyncActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "风量.{0,4}?(?:调到|设为|设置为)?\\s*([0-9]+)\\s*[挡档]",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.FanSpeedLevel",
+    "expect": []
+  },
+  {
+    "match": "风量.{0,6}?(?:大一点|调大|增大)",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.FanSpeedLevel",
+    "expect": [
+      ">prev"
+    ]
+  },
+  {
+    "match": "风量.{0,6}?(?:小一点|调小|减小)",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.FanSpeedLevel",
+    "expect": [
+      "<prev"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?副驾.{0,6}?加热|副驾.{0,6}?加热.{0,6}?关",
+    "signal": "Vehicle.Cabin.Seat.Row1.PassengerSide.HeatingLevel",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "副驾.{0,6}?加热",
+    "signal": "Vehicle.Cabin.Seat.Row1.PassengerSide.HeatingLevel",
+    "expect": [
+      "!0"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?主驾.{0,6}?加热",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.HeatingLevel",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?座椅加热",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.HeatingLevel",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "座椅加热",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.HeatingLevel",
+    "expect": [
+      "!0"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?副驾.{0,6}?通风|副驾.{0,6}?通风.{0,6}?关",
+    "signal": "Vehicle.Cabin.Seat.Row1.PassengerSide.VentilationLevel",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "副驾.{0,6}?通风",
+    "signal": "Vehicle.Cabin.Seat.Row1.PassengerSide.VentilationLevel",
+    "expect": [
+      "!0"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?主驾.{0,6}?通风",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.VentilationLevel",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?座椅通风",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.VentilationLevel",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "座椅通风",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.VentilationLevel",
+    "expect": [
+      "!0"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?副驾.{0,6}?按摩|取消副驾.{0,6}?按摩",
+    "signal": "Vehicle.Cabin.Seat.Row1.PassengerSide.IsMassageActive",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "副驾.{0,6}?按摩",
+    "signal": "Vehicle.Cabin.Seat.Row1.PassengerSide.IsMassageActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?座椅按摩|取消座椅按摩",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.IsMassageActive",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "座椅按摩",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.IsMassageActive",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "关(?:掉|闭)?方向盘加热",
+    "signal": "Vehicle.Chassis.SteeringWheel.HeatingLevel",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "打开方向盘加热|开启方向盘加热",
+    "signal": "Vehicle.Chassis.SteeringWheel.HeatingLevel",
+    "expect": [
+      "!0"
+    ]
+  },
+  {
+    "match": "座椅往前一点|座椅往前走|座椅往前调",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.PositionPercent",
+    "expect": [
+      "!=prev"
+    ]
+  },
+  {
+    "match": "副驾往前调",
+    "signal": "Vehicle.Cabin.Seat.Row1.PassengerSide.PositionPercent",
+    "expect": [
+      "!=prev"
+    ]
+  },
+  {
+    "match": "靠背往前一点|靠背往前调",
+    "signal": "Vehicle.Cabin.Seat.Row1.DriverSide.Backrest.ReclinePercent",
+    "expect": [
+      "!=prev"
+    ]
+  },
+  {
+    "match": "^(?!.*空调).*?(?:节能模式|经济模式)",
+    "signal": "Vehicle.Powertrain.Transmission.OEMPerformanceMode",
+    "expect": [
+      "ECO",
+      "SUPER_ECO"
+    ]
+  },
+  {
+    "match": "舒适模式",
+    "signal": "Vehicle.Powertrain.Transmission.OEMPerformanceMode",
+    "expect": [
+      "NORMAL"
+    ]
+  },
+  {
+    "match": "运动模式",
+    "signal": "Vehicle.Powertrain.Transmission.OEMPerformanceMode",
+    "expect": [
+      "SPORT"
+    ]
+  },
+  {
+    "match": "雪地模式",
+    "signal": "Vehicle.Powertrain.Transmission.OEMPerformanceMode",
+    "expect": [
+      "SNOW"
+    ]
+  },
+  {
+    "match": "个性化模式",
+    "signal": "Vehicle.Powertrain.Transmission.OEMPerformanceMode",
+    "expect": [
+      "CUSTOM"
+    ]
+  },
+  {
+    "match": "关闭近光灯|关近光灯",
+    "signal": "Vehicle.Body.Lights.ComboLightSwitchStatus",
+    "expect": [
+      "OFF",
+      "SIDE_POSITION_LIGHT_ON"
+    ]
+  },
+  {
+    "match": "打开近光灯|开近光灯",
+    "signal": "Vehicle.Body.Lights.ComboLightSwitchStatus",
+    "expect": [
+      "AUTO",
+      "DIPPED_BEAM_LIGHT_ON"
+    ]
+  },
+  {
+    "match": "自动大灯",
+    "signal": "Vehicle.Body.Lights.ComboLightSwitchStatus",
+    "expect": [
+      "AUTO"
+    ]
+  },
+  {
+    "match": "关闭雾灯|关雾灯",
+    "signal": "Vehicle.Body.Lights.Fog.Front.IsSwitchOn",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "打开雾灯|开雾灯",
+    "signal": "Vehicle.Body.Lights.Fog.Front.IsSwitchOn",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "氛围灯.{0,8}?呼吸.{0,4}?慢",
+    "signal": "Vehicle.Cabin.Light.AmbientLight.BreathMode",
+    "expect": [
+      "SLOW"
+    ]
+  },
+  {
+    "match": "氛围灯.{0,8}?呼吸",
+    "signal": "Vehicle.Cabin.Light.AmbientLight.BreathMode",
+    "expect": [
+      "SLOW",
+      "FAST"
+    ]
+  },
+  {
+    "match": "关闭氛围灯|关氛围灯",
+    "signal": "Vehicle.Cabin.Light.AmbientLight.Switch",
+    "expect": [
+      "OFF"
+    ]
+  },
+  {
+    "match": "打开氛围灯|开启氛围灯",
+    "signal": "Vehicle.Cabin.Light.AmbientLight.Switch",
+    "expect": [
+      "ON"
+    ]
+  },
+  {
+    "match": "关闭全部阅读灯|关闭所有阅读灯|关阅读灯",
+    "signal": "Vehicle.Cabin.Light.Spotlight.Row1.DriverSide.IsLightOn",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "打开后排阅读灯",
+    "signal": "Vehicle.Cabin.Light.Spotlight.Row2.DriverSide.IsLightOn",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "阅读灯",
+    "signal": "Vehicle.Cabin.Light.Spotlight.Row1.DriverSide.IsLightOn",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "折叠后视镜|收起后视镜",
+    "signal": "Vehicle.Body.Mirrors.FoldStatus",
+    "expect": [
+      "FOLDED",
+      "FOLDING"
+    ]
+  },
+  {
+    "match": "展开后视镜|打开后视镜(?!调节|加热)",
+    "signal": "Vehicle.Body.Mirrors.FoldStatus",
+    "expect": [
+      "UNFOLDED",
+      "UNFOLDING"
+    ]
+  },
+  {
+    "match": "关闭后视镜加热",
+    "signal": "Vehicle.Body.Mirrors.IsHeatingOn",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "后视镜加热",
+    "signal": "Vehicle.Body.Mirrors.IsHeatingOn",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "关闭雨刮维护模式",
+    "signal": "Vehicle.Body.Windshield.Front.Wiping.IsPlantModeOn",
+    "expect": [
+      "false"
+    ]
+  },
+  {
+    "match": "雨刮维护模式",
+    "signal": "Vehicle.Body.Windshield.Front.Wiping.IsPlantModeOn",
+    "expect": [
+      "true"
+    ]
+  },
+  {
+    "match": "雨刮灵敏度.{0,6}?(?:最低|调低)",
+    "signal": "Vehicle.Body.Windshield.Front.Wiping.Intensity",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "雨刮灵敏度.{0,6}?(?:高一点|调高|最高)",
+    "signal": "Vehicle.Body.Windshield.Front.Wiping.Intensity",
+    "expect": [
+      ">prev"
+    ]
+  },
+  {
+    "match": "关闭全车车窗|关闭所有车窗|关闭车窗",
+    "signal": "Vehicle.Cabin.Door.Row1.DriverSide.Window.Position",
+    "expect": [
+      "0"
+    ]
+  },
+  {
+    "match": "打开副驾车窗",
+    "signal": "Vehicle.Cabin.Door.Row1.PassengerSide.Window.Position",
+    "expect": [
+      "100"
+    ]
+  },
+  {
+    "match": "打开右后车窗",
+    "signal": "Vehicle.Cabin.Door.Row2.PassengerSide.Window.Position",
+    "expect": [
+      "100"
+    ]
+  },
+  {
+    "match": "打开左后车窗",
+    "signal": "Vehicle.Cabin.Door.Row2.DriverSide.Window.Position",
+    "expect": [
+      "100"
+    ]
+  },
+  {
+    "match": "打开车窗通风",
+    "signal": "Vehicle.Cabin.Door.Row1.DriverSide.Window.Position",
+    "expect": [
+      ">prev",
+      "100"
+    ]
+  },
+  {
+    "match": "打开车窗|打开主驾车窗",
+    "signal": "Vehicle.Cabin.Door.Row1.DriverSide.Window.Position",
+    "expect": [
+      "100"
+    ]
+  },
+  {
+    "match": "温度低(?:一点|一些|点)",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature",
+    "expect": [
+      "<prev"
+    ]
+  },
+  {
+    "match": "温度高(?:一点|一些|点)",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature",
+    "expect": [
+      ">prev"
+    ]
+  },
+  {
+    "match": "副驾.{0,8}?温度.{0,6}?([0-9]+(?:\\.[0-9])?)\\s*度",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.Passenger.Temperature",
+    "expect": []
+  },
+  {
+    "match": "主驾.{0,8}?温度.{0,6}?([0-9]+(?:\\.[0-9])?)\\s*度",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature",
+    "expect": []
+  },
+  {
+    "match": "温度.{0,6}?([0-9]+(?:\\.[0-9])?)\\s*度",
+    "signal": "Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature",
+    "expect": []
+  }
+]

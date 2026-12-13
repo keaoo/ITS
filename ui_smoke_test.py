@@ -50,6 +50,7 @@ def run_main_window_test(app: QApplication) -> dict[str, object]:
             "综合压测",
             "工具",
             "录音工具",
+            "语音压测台（独立工具）",
             "音频探测",
             "视觉设置",
         }
@@ -85,6 +86,14 @@ def run_packaged_executable_test(executable: Path) -> dict[str, object]:
     if not executable.is_file():
         raise AssertionError(f"打包后的 EXE 不存在: {executable}")
 
+    voice_bench_executables = {}
+    for platform in ("8295", "8797"):
+        platform_dir = executable.parent / "voice_bench" / platform
+        matches = sorted(platform_dir.rglob(f"{platform}语音压测台.exe"))
+        if not matches:
+            raise AssertionError(f"发布包缺少 {platform} 语音压测台: {platform_dir}")
+        voice_bench_executables[platform] = str(matches[0])
+
     creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     process = subprocess.Popen(
         [str(executable)],
@@ -98,7 +107,11 @@ def run_packaged_executable_test(executable: Path) -> dict[str, object]:
         return_code = process.poll()
         if return_code is not None:
             raise AssertionError(f"打包后的 EXE 提前退出，返回码: {return_code}")
-        return {"executable": str(executable), "alive_after_seconds": 3}
+        return {
+            "executable": str(executable),
+            "alive_after_seconds": 3,
+            "voice_benches": voice_bench_executables,
+        }
     finally:
         if process.poll() is None:
             process.terminate()

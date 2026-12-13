@@ -53,6 +53,8 @@ ITS.spec 更新说明.md
 音频/
 *.wav
 *.mp3
+voice_bench/**/results/
+voice_bench/**/tts_cache/
 
 # One-off local maintenance helpers
 check_append.py

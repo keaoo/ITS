@@ -1576,6 +1576,10 @@ class NotepadApp(QMainWindow):
         recorder_action.triggered.connect(self.open_voice_recorder)
         tool_menu.addAction(recorder_action)
 
+        voice_bench_action = QAction("语音压测台（独立工具）", self)
+        voice_bench_action.triggered.connect(self.open_voice_bench)
+        tool_menu.addAction(voice_bench_action)
+
         detector_action = QAction("音频探测", self)
         detector_action.triggered.connect(self.open_audio_detector)
         tool_menu.addAction(detector_action)
@@ -12885,6 +12889,24 @@ class NotepadApp(QMainWindow):
             vehicle_platform=self.config.get('vehicle_platform', '8295'),
         )
         self.voice_test_dialog.show()
+
+    def open_voice_bench(self):
+        """按当前车型平台启动独立的 Tkinter 语音压测台。"""
+        try:
+            from Subpy.voice_bench_launcher import launch
+
+            platform = self.config.get('vehicle_platform', getattr(self, 'vehicle_platform', '8295'))
+            process, already_running, target = launch(platform)
+            label = f"{platform} 语音压测台"
+            if already_running:
+                self.append_log(f"ℹ️ {label} 已在运行：{target}")
+                self.statusBar().showMessage(f"{label} 已在运行", 3000)
+            else:
+                self.append_log(f"✅ 已启动 {label}：{target}")
+                self.statusBar().showMessage(f"已启动 {label}", 3000)
+        except Exception as e:
+            self.append_log(f"❌ 语音压测台启动失败：{e}")
+            QMessageBox.critical(self, "语音压测台", f"无法启动语音压测台：\n{e}")
 
     def open_voice_recorder(self):
         """打开语音录音工具"""

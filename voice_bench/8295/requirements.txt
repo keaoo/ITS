@@ -1,0 +1,7 @@
+# 语音压测台依赖（新电脑在命令提示符里执行：pip install -r requirements.txt）
+# PC 朗读 SAPI（inject_mode=speak 的核心链路，缺了每条指令都念不出来）
+pywin32==312
+# 导入 xlsx 指令表 + 问题提报
+openpyxl==3.1.5
+# bmlog 归档 .zst 解压（实时 logctl 拉不通时的回退链路）
+zstandard==0.25.0

@@ -1,0 +1,23 @@
+{
+  "adb_path": "adb",
+  "conn_mode": "wifi",
+  "wifi_ip": "192.168.100.1",
+  "wifi_port": 9555,
+  "auto_connect": true,
+  "readback_sec": 6.0,
+  "interval_sec": 5.0,
+  "bmlog_poll_ms": 2500,
+  "verify_carctrl": true,
+  "vapi_verify": true,
+  "inject_mode": "speak",
+  "pc_wake_word": "你好智己",
+  "pc_wait_sec": 6.0,
+  "wake_gap_sec": 2.5,
+  "cache_dir": "D:\\压测缓存\\voicebench",
+  "use_live": true,
+  "inject_wait_ms": 8000,
+  "use_host": true,
+  "timeout_ms": 8000,
+  "wait_tail_sec": 3.0,
+  "capture_before_sec": 1.0
+}

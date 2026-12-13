@@ -111,6 +111,13 @@ for src_name, dest_name in required_data_dirs + optional_data_dirs:
     if os.path.exists(src_path):
         datas.append((src_path, dest_name))
 
+# The Tkinter voice benches are built as independent child applications before
+# the main ITS package.  Keeping them out of the PySide6 process prevents both
+# ADB/log-capture engines from sharing global state.
+voice_bench_build = os.path.join(project_root, 'build', 'voice_benches')
+if os.path.isdir(voice_bench_build):
+    datas.append((voice_bench_build, 'voice_bench'))
+
 
 # ============================================================
 # 二进制与排除项

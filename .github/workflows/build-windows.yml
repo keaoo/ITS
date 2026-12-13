@@ -46,6 +46,10 @@ jobs:
         shell: pwsh
         run: python validate_spec.py
 
+      - name: Build standalone voice stress benches
+        shell: pwsh
+        run: python build_voice_benches.py
+
       - name: Build application
         shell: pwsh
         run: python -m PyInstaller --clean --noconfirm ITS.spec
