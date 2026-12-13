@@ -15,6 +15,8 @@ ITS 智能座舱测试系统 - PyInstaller spec
 """
 
 import os
+import subprocess
+import sys
 from PyInstaller.utils.hooks import collect_submodules
 
 
@@ -113,10 +115,40 @@ for src_name, dest_name in required_data_dirs + optional_data_dirs:
 
 # The Tkinter voice benches are built as independent child applications before
 # the main ITS package.  Keeping them out of the PySide6 process prevents both
-# ADB/log-capture engines from sharing global state.
+# ADB/log-capture engines from sharing global state.  Run the child build here
+# as a safety net too, so a direct ``pyinstaller ITS.spec`` command cannot
+# silently create a package whose menu entry points to missing programs.
 voice_bench_build = os.path.join(project_root, 'build', 'voice_benches')
-if os.path.isdir(voice_bench_build):
-    datas.append((voice_bench_build, 'voice_bench'))
+voice_bench_builder = os.path.join(project_root, 'build_voice_benches.py')
+voice_bench_executables = [
+    os.path.join(
+        voice_bench_build,
+        platform,
+        f'{platform}语音压测台',
+        f'{platform}语音压测台.exe',
+    )
+    for platform in ('8295', '8797')
+]
+
+if not all(os.path.isfile(path) for path in voice_bench_executables):
+    if not os.path.isfile(voice_bench_builder):
+        raise FileNotFoundError(
+            f'未找到语音压测台构建脚本：{voice_bench_builder}'
+        )
+    print('\n语音压测台子程序不完整，正在自动构建 8295/8797...\n')
+    subprocess.run(
+        [sys.executable, voice_bench_builder],
+        cwd=project_root,
+        check=True,
+    )
+
+if not all(os.path.isfile(path) for path in voice_bench_executables):
+    missing = [path for path in voice_bench_executables if not os.path.isfile(path)]
+    raise FileNotFoundError(
+        '语音压测台构建完成后仍缺少文件：' + '; '.join(missing)
+    )
+
+datas.append((voice_bench_build, 'voice_bench'))
 
 
 # ============================================================
