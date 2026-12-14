@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build the 8295/8797 voice stress benches as standalone Windows apps.
+"""Build the domestic and overseas voice stress benches as standalone apps.
 
 The output is staged under ``build/voice_benches``.  ``ITS.spec`` copies that
 directory into the final ITS package, allowing the PySide6 host and Tkinter
@@ -20,29 +20,59 @@ DEFAULT_DIST = ROOT / "build" / "voice_benches"
 WORK_ROOT = ROOT / "build" / "voice_bench_work"
 SPEC_ROOT = ROOT / "build" / "voice_bench_specs"
 
-PLATFORM_DATA = {
-    "8295": (
-        "config.json",
-        "commands.json",
-        "car_signal_map.json",
-    ),
-    "8797": (
-        "config.json",
-        "commands.json",
-        "car_signal_map.json",
-        "reply_expect.json",
-        "_ocr.ps1",
-    ),
+BENCHES = {
+    "8295": {
+        "entrypoint": "voice_bench.py",
+        "app_name": "8295语音压测台",
+        "files": (
+            "config.json",
+            "commands.json",
+            "car_signal_map.json",
+        ),
+        "directories": (),
+        "hidden_imports": (),
+        "collect_all": (),
+    },
+    "8797": {
+        "entrypoint": "voice_bench.py",
+        "app_name": "8797语音压测台",
+        "files": (
+            "config.json",
+            "commands.json",
+            "car_signal_map.json",
+            "reply_expect.json",
+            "_ocr.ps1",
+        ),
+        "directories": (),
+        "hidden_imports": ("tts_helper",),
+        "collect_all": ("edge_tts",),
+    },
+    "overseas": {
+        "entrypoint": "voice_bench_overseas.py",
+        "app_name": "海外语音压测台",
+        "files": (),
+        "directories": ("langs",),
+        "hidden_imports": (
+            "neural_speaker",
+            "rules_loader",
+            "add_case",
+            "fill_lang",
+            "glossary",
+            "sounddevice",
+        ),
+        "collect_all": ("edge_tts",),
+    },
 }
 
 
 def build_platform(platform: str, dist_root: Path) -> Path:
+    config = BENCHES[platform]
     source_dir = ROOT / "voice_bench" / platform
-    entrypoint = source_dir / "voice_bench.py"
+    entrypoint = source_dir / config["entrypoint"]
     if not entrypoint.is_file():
         raise FileNotFoundError(f"Missing voice bench entrypoint: {entrypoint}")
 
-    name = f"{platform}语音压测台"
+    name = config["app_name"]
     platform_dist = dist_root / platform
     work_dir = WORK_ROOT / platform
     spec_dir = SPEC_ROOT / platform
@@ -84,13 +114,10 @@ def build_platform(platform: str, dist_root: Path) -> Path:
         "--hidden-import",
         "zstandard",
     ]
-    if platform == "8797":
-        command.extend((
-            "--hidden-import",
-            "tts_helper",
-            "--collect-all",
-            "edge_tts",
-        ))
+    for hidden_import in config["hidden_imports"]:
+        command.extend(("--hidden-import", hidden_import))
+    for package in config["collect_all"]:
+        command.extend(("--collect-all", package))
     command.append(str(entrypoint))
 
     print(f"\n[voice-bench] Building {platform}...")
@@ -101,8 +128,14 @@ def build_platform(platform: str, dist_root: Path) -> Path:
     if not executable.is_file():
         raise FileNotFoundError(f"PyInstaller output was not found: {executable}")
 
-    for filename in PLATFORM_DATA[platform]:
+    for filename in config["files"]:
         shutil.copy2(source_dir / filename, app_dir / filename)
+    for directory in config["directories"]:
+        shutil.copytree(
+            source_dir / directory,
+            app_dir / directory,
+            dirs_exist_ok=True,
+        )
 
     print(f"[voice-bench] Ready: {executable}")
     return executable
@@ -112,7 +145,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build ITS standalone voice stress benches")
     parser.add_argument(
         "--platform",
-        choices=("8295", "8797", "all"),
+        choices=(*BENCHES, "all"),
         default="all",
         help="bench to build (default: all)",
     )
@@ -124,7 +157,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    selected = PLATFORM_DATA if args.platform == "all" else (args.platform,)
+    selected = BENCHES if args.platform == "all" else (args.platform,)
     for platform in selected:
         build_platform(platform, args.dist_dir.resolve())
     return 0

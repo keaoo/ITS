@@ -55,6 +55,9 @@ ITS.spec 更新说明.md
 *.mp3
 voice_bench/**/results/
 voice_bench/**/tts_cache/
+voice_bench/**/cache/
+voice_bench/overseas/config_overseas.json
+voice_bench/overseas/commands_*.json
 
 # One-off local maintenance helpers
 check_append.py

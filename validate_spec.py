@@ -143,6 +143,7 @@ def validate_spec():
         'pygame': 'pygame',
         'pyttsx3': 'pyttsx3',
         'edge-tts': 'edge_tts',
+        'sounddevice': 'sounddevice',
         'pywin32': 'win32com.client',
         'zstandard': 'zstandard',
         'PyInstaller': 'PyInstaller',

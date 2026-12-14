@@ -51,6 +51,7 @@ def run_main_window_test(app: QApplication) -> dict[str, object]:
             "工具",
             "录音工具",
             "语音压测台（独立工具）",
+            "海外语音压测台",
             "音频探测",
             "视觉设置",
         }
@@ -87,9 +88,14 @@ def run_packaged_executable_test(executable: Path) -> dict[str, object]:
         raise AssertionError(f"打包后的 EXE 不存在: {executable}")
 
     voice_bench_executables = {}
-    for platform in ("8295", "8797"):
+    bench_names = {
+        "8295": "8295语音压测台.exe",
+        "8797": "8797语音压测台.exe",
+        "overseas": "海外语音压测台.exe",
+    }
+    for platform, executable_name in bench_names.items():
         platform_dir = executable.parent / "voice_bench" / platform
-        matches = sorted(platform_dir.rglob(f"{platform}语音压测台.exe"))
+        matches = sorted(platform_dir.rglob(executable_name))
         if not matches:
             raise AssertionError(f"发布包缺少 {platform} 语音压测台: {platform_dir}")
         voice_bench_executables[platform] = str(matches[0])

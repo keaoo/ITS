@@ -17,6 +17,12 @@ from typing import Dict, Optional, Tuple
 
 _PROCESS_BY_PLATFORM: Dict[str, subprocess.Popen] = {}
 
+_BENCH_CONFIG = {
+    "8295": ("8295语音压测台", "voice_bench.py"),
+    "8797": ("8797语音压测台", "voice_bench.py"),
+    "overseas": ("海外语音压测台", "voice_bench_overseas.py"),
+}
+
 
 def _project_root() -> Path:
     """Return the source root or the directory containing the frozen app."""
@@ -27,8 +33,8 @@ def _project_root() -> Path:
 
 def _platform_key(platform: str) -> str:
     value = str(platform or "").strip()
-    if value not in {"8295", "8797"}:
-        raise ValueError(f"不支持的车型平台：{value or '未设置'}")
+    if value not in _BENCH_CONFIG:
+        raise ValueError(f"不支持的语音压测台：{value or '未设置'}")
     return value
 
 
@@ -37,10 +43,12 @@ def _find_target(platform: str) -> Tuple[str, Path, Optional[Path]]:
     if not root.is_dir():
         raise FileNotFoundError(f"未找到 {platform} 语音压测台目录：{root}")
 
+    app_name, entrypoint = _BENCH_CONFIG[platform]
+
     # Frozen builds contain a separately-built child executable.  Development
     # runs use the checked-in source and the current Python environment.
     executable_names = (
-        f"{platform}语音压测台.exe",
+        f"{app_name}.exe",
         "voice_bench.exe",
         "语音压测台.exe",
     )
@@ -52,7 +60,7 @@ def _find_target(platform: str) -> Tuple[str, Path, Optional[Path]]:
         if candidate.name.lower() != "tts_helper.exe":
             return "exe", candidate, None
 
-    source = root / "voice_bench.py"
+    source = root / entrypoint
     if source.is_file() and not getattr(sys, "frozen", False):
         python = Path(sys.executable)
         pythonw = python.with_name("pythonw.exe")

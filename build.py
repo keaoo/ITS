@@ -39,6 +39,7 @@ class ITSBuilder:
             'pygame',
             'pyttsx3',
             'edge-tts',
+            'sounddevice',
             'pywin32',
             'zstandard',
             'pyinstaller'
