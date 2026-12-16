@@ -17,6 +17,9 @@ from Subpy.command_handlers import (
 )
 
 
+FAILURE_MARKERS = ("❌", "失败", "错误", "异常")
+
+
 class TestRunner(QObject):
     """
     测试执行引擎
@@ -490,14 +493,14 @@ class TestRunner(QObject):
                     "name": cmd_name,
                     "result": result,
                     "passed": not any(
-                        marker in str(result) for marker in ("❌", "失败", "错误")
+                        marker in str(result) for marker in FAILURE_MARKERS
                     ),
                 })
                 
                 # 回写结果
                 self.cell_update_signal.emit(row_offset, col, result)
                 
-                if "❌" in result or "失败" in result:
+                if any(marker in str(result) for marker in FAILURE_MARKERS):
                     self._write_fail_log(cycle, cmd_name, result)
                     self.instruction_failed_signal.emit(cmd_name)
                 

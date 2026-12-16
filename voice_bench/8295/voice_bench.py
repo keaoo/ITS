@@ -95,6 +95,9 @@ DEFAULT_CONFIG = {
     # 留空则用系统 Temp。每次会话在其下建 voicebench_<时间戳> 子目录, 关窗自动删。
     "cache_dir": r"D:\压测缓存\voicebench",
     # 实时 logctl 流(2026-09-01): True=车机端 grep 实时过滤(秒级); False=只用 bmlog 归档(有滚动延迟)
+    # 8295 使用 YunOS 专用 host 传输。设备枚举、shell、vapisend 和归档拉取
+    # 都必须走 `adb -host`，否则普通 `adb devices` 可能看不到车机。
+    "use_host": True,
     "use_live": True,
 }
 
@@ -854,7 +857,7 @@ def write_fail_report(results, log=None):
 
 
 class LiveCatcher:
-    """实时 logctl 流(2026-09-01): 常驻 `adb shell logctl | grep -iE <锚点>`,
+    """实时 logctl 流(2026-09-01): 常驻 `adb -host shell logctl | grep -iE <锚点>`,
     在【车机端】过滤、只把命中行吐回 PC, 秒级出日志。
     logctl 是实时流, grep 拦在源头, 不等 bmlog 归档/不 pull/不解压,
     所以能像大人的诊断工具那样“快速打印”。只读不碰车(kill 本地 adb 即断流)。"""
@@ -880,10 +883,10 @@ class LiveCatcher:
     def _spawn(self, host=False):
         cfg = self.eng.cfg
         cmd = [cfg["adb_path"]]
-        if self.eng._serial:
-            cmd += ["-s", self.eng._serial]
         if host:
             cmd += ["-host"]
+        if self.eng._serial:
+            cmd += ["-s", self.eng._serial]
         cmd += ["shell", "logctl | grep -iE '%s'" % self.GREP]
         try:
             return subprocess.Popen(
@@ -934,47 +937,49 @@ class LiveCatcher:
         self.proc = self._spawn(host=self._host)
 
     def start(self, probe_sec=4.0):
-        """起流: 先普通 shell(诊断工具同款); probe_sec 内进程能持续读到输出(grep 回显行
-        也算)就说明流是通的——不靠必须有命中(空闲车本来就静默)。不通再试 -host。"""
+        """起 8295 的 YunOS host 流。
+
+        8295 的语音日志必须从 `adb -host shell` 读取；普通 adb 设备视图
+        可能为空，不能先启动普通通道再把它当成有效日志链路。
+        """
         self._stopping = False
-        for host in (False, True):
-            self._host = host
-            self.proc = self._spawn(host=host)
-            if self.proc is None:
-                continue
-            self.thr = threading.Thread(target=self._reader, daemon=True)
-            self.thr.start()
-            # 等进程吐出第一行(grep 命令自身回显 / 任何实时行), 证明管道活着
-            deadline = time.time() + probe_sec
-            alive = False
-            while time.time() < deadline:
-                if self.proc is None or self._stopping:
-                    break
-                if self.proc.poll() is not None:
-                    break  # 进程已退(流不通)
-                try:
-                    # 非阻塞探一下有没有字节到达
-                    import select as _sel
-                    if os.name != 'nt':
-                        r, _, _ = _sel.select([self.proc.stdout], [], [], 0.3)
-                        if r:
-                            alive = True
-                            break
-                    else:
-                        # Windows 无 select on pipe: 读线程进了 buf 即活
-                        time.sleep(0.3)
-                        if self.buf or self._saw_raw:
-                            alive = True
-                            break
-                except Exception:
+        self._host = True
+        self.proc = self._spawn(host=True)
+        if self.proc is None:
+            return False
+        self.thr = threading.Thread(target=self._reader, daemon=True)
+        self.thr.start()
+        # 等进程吐出第一行(grep 回显/任何实时行), 证明 host 管道活着。
+        deadline = time.time() + probe_sec
+        alive = False
+        while time.time() < deadline:
+            if self.proc is None or self._stopping:
+                break
+            if self.proc.poll() is not None:
+                break
+            try:
+                # 非阻塞探一下有没有字节到达
+                import select as _sel
+                if os.name != 'nt':
+                    r, _, _ = _sel.select([self.proc.stdout], [], [], 0.3)
+                    if r:
+                        alive = True
+                        break
+                else:
+                    # Windows 无 select on pipe: 读线程进了 buf 即活
                     time.sleep(0.3)
-            # Windows/兜底: 进程还活着就算通(读线程已在跑, 有日志会自己进 buf)
-            if (not alive) and self.proc is not None and self.proc.poll() is None:
-                alive = True
-            if alive:
-                self.ok = True
-                return True
-            self.stop()
+                    if self.buf or self._saw_raw:
+                        alive = True
+                        break
+            except Exception:
+                time.sleep(0.3)
+        # Windows/兜底: 进程还活着就算通(读线程已在跑, 有日志会自己进 buf)
+        if (not alive) and self.proc is not None and self.proc.poll() is None:
+            alive = True
+        if alive:
+            self.ok = True
+            return True
+        self.stop()
         return False
 
     def lines_since(self, ts_epoch, pre_clear=False):
@@ -1018,6 +1023,11 @@ class Engine:
     # ---------- adb 基础 ----------
     def run_cmd(self, args, timeout=40):
         cmd = [self.cfg["adb_path"]]
+        # 8295 的设备和 vapi 都挂在 YunOS host transport 下。
+        # 参数顺序固定为 `adb -host -s <serial> <subcommand>`。
+        host_subcommands = ("devices", "shell", "pull", "push")
+        if args and args[0] in host_subcommands and self.cfg.get("use_host", True):
+            cmd += ["-host"]
         # 针对操作设备的子命令自动加 -s <serial>
         if args and args[0] in ("shell", "pull", "push") and self._serial:
             cmd += ["-s", self._serial]
@@ -1063,7 +1073,11 @@ class Engine:
         return self._serial
 
     def auto_connect(self):
-        """WiFi 模式下确保已连热点; 返回 (ok, msg)"""
+        """WiFi 模式下确保已连热点; 返回 (ok, msg)。
+
+        `connect` 之后仍使用 host transport 重新枚举设备，不能用普通
+        `adb devices` 判断连接是否成功。
+        """
         if self.cfg.get("conn_mode", "wifi") != "wifi":
             devs, _ = self.devices()
             self._lock_serial()
@@ -1442,7 +1456,7 @@ class Engine:
         try:
             if live.start():
                 self.live = live
-                self.app.log_line("[判定] 已接实时 logctl 流(车机端 grep 过滤, 秒级出日志)")
+                self.app.log_line("[判定] 已接实时 logctl 流(adb -host，车机端 grep 过滤, 秒级出日志)")
                 return True
             self.app.log_line("[判定] 实时 logctl 流 5s 内无命中, 回退 bmlog 归档")
         except Exception as e:
@@ -2020,6 +2034,7 @@ class App(tk.Tk):
             "conn_mode": "wifi",
             "wifi_ip": _ip,
             "wifi_port": _port,
+            "use_host": True,
             "auto_connect": bool(self.auto_conn.get()),
             "readback_sec": float(num(self.readback_sec, 6.0)),
             "interval_sec": float(num(self.interval_sec, 1.5)),

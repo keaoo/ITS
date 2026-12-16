@@ -17,6 +17,7 @@ Thumbs.db
 # Generated build and packaging output
 build/
 dist/
+dist-feishu/
 *.7z
 *.zip
 *.log

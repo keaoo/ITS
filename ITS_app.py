@@ -1566,6 +1566,11 @@ class NotepadApp(QMainWindow):
         self.voice_action = voice_action
         setting_menu.addAction(voice_action)
 
+        setting_menu.addSeparator()
+        feishu_action = QAction("飞书机器人设置", self)
+        feishu_action.triggered.connect(self.open_feishu_settings)
+        setting_menu.addAction(feishu_action)
+
         # 工具菜单
         tool_menu = self.menuBar().addMenu("工具")
         robot1_action = QAction("机器人", self)
@@ -12637,6 +12642,11 @@ class NotepadApp(QMainWindow):
             'car_no': getattr(self, 'car_no', ''),
             'test_baseline': getattr(self, 'test_baseline', 'EP基线'),
             'vehicle_platform': getattr(self, 'vehicle_platform', '8295'),
+            'feishu_webhook_url': str(self.config.get('feishu_webhook_url', '') or '').strip(),
+            'feishu_enabled': bool(
+                self.send_feishu_checkbox.isChecked()
+                if hasattr(self, 'send_feishu_checkbox') else True
+            ),
             'window_geometry': self.saveGeometry().data().hex(),  # 甚至可以保存窗口位置
             'test_mode': 'zonghe' if (hasattr(self, 'zonghe_action') and self.zonghe_action.isChecked()) else 'voice',  # 保存测试模式
         })
@@ -12703,6 +12713,10 @@ class NotepadApp(QMainWindow):
         self.test_baseline = self.config.get('test_baseline', 'EP基线')
         configured_platform = str(self.config.get('vehicle_platform', '8295') or '').strip()
         self.vehicle_platform = configured_platform if configured_platform in ('8295', '8797') else '8295'
+        if hasattr(self, 'send_feishu_checkbox'):
+            self.send_feishu_checkbox.setChecked(
+                bool(self.config.get('feishu_enabled', True))
+            )
         # 窗口位置也能恢复（可选），带异常保护
         if 'window_geometry' in self.config:
             try:
@@ -13472,6 +13486,87 @@ class NotepadApp(QMainWindow):
             except Exception as e:
                 print(f"[UI] 更新综合测试界面失败: {e}")
 
+    def open_feishu_settings(self):
+        """打开飞书机器人配置窗口，Webhook 只保存在本机配置文件。"""
+        dialog = QDialog(self)
+        dialog.setWindowTitle("飞书机器人设置")
+        dialog.setMinimumWidth(680)
+
+        layout = QVBoxLayout(dialog)
+        form = QFormLayout()
+        webhook_input = QLineEdit(dialog)
+        webhook_input.setPlaceholderText(
+            "https://open.feishu.cn/open-apis/bot/v2/hook/..."
+        )
+        webhook_input.setText(self._get_feishu_webhook_url())
+        webhook_input.setEchoMode(QLineEdit.EchoMode.Password)
+        form.addRow("Webhook 地址：", webhook_input)
+        layout.addLayout(form)
+
+        from PySide6.QtWidgets import QCheckBox
+        show_webhook = QCheckBox("显示完整地址", dialog)
+        show_webhook.toggled.connect(
+            lambda checked: webhook_input.setEchoMode(
+                QLineEdit.EchoMode.Normal if checked else QLineEdit.EchoMode.Password
+            )
+        )
+        layout.addWidget(show_webhook)
+
+        tip = QLabel(
+            "Webhook 将保存到本机 配置基准文件/ITS_config.json。"
+            "该文件已被 Git 忽略，不会随代码上传。",
+            dialog,
+        )
+        tip.setWordWrap(True)
+        layout.addWidget(tip)
+
+        button_layout = QHBoxLayout()
+        button_layout.addStretch()
+        cancel_button = QPushButton("取消", dialog)
+        save_button = QPushButton("保存", dialog)
+        save_button.setDefault(True)
+        button_layout.addWidget(cancel_button)
+        button_layout.addWidget(save_button)
+        layout.addLayout(button_layout)
+
+        cancel_button.clicked.connect(dialog.reject)
+
+        def save_webhook():
+            webhook_url = webhook_input.text().strip()
+            if webhook_url and not re.fullmatch(
+                r"https://open\.feishu\.cn/open-apis/bot/v2/hook/[A-Za-z0-9-]+",
+                webhook_url,
+            ):
+                QMessageBox.warning(
+                    dialog,
+                    "地址无效",
+                    "请输入完整的飞书群机器人 Webhook 地址，或清空后保存。",
+                )
+                return
+            self.config['feishu_webhook_url'] = webhook_url
+            self.config['feishu_enabled'] = bool(
+                self.send_feishu_checkbox.isChecked()
+                if hasattr(self, 'send_feishu_checkbox') else True
+            )
+            self.save_config()
+            self.append_log(
+                "[飞书] Webhook 已保存到本机配置"
+                if webhook_url else "[飞书] Webhook 已清空"
+            )
+            dialog.accept()
+
+        save_button.clicked.connect(save_webhook)
+        dialog.exec()
+
+    def _get_feishu_webhook_url(self):
+        """优先使用软件配置，兼容已有的环境变量配置。"""
+        configured_url = str(
+            getattr(self, 'config', {}).get('feishu_webhook_url', '') or ''
+        ).strip()
+        if configured_url:
+            return configured_url
+        return os.environ.get("ITS_FEISHU_WEBHOOK_URL", "").strip()
+
     def send_feishu_message(self, instruction_name, message_text=None):
         """发送飞书消息
         :param instruction_name: 失败的指令名称
@@ -13485,9 +13580,11 @@ class NotepadApp(QMainWindow):
             import urllib.request
             import json
 
-            webhook_url = os.environ.get("ITS_FEISHU_WEBHOOK_URL", "").strip()
+            webhook_url = self._get_feishu_webhook_url()
             if not webhook_url:
-                self.append_log("未配置飞书 Webhook，跳过消息发送")
+                self.append_log(
+                    "[飞书] 未配置 Webhook，请在“设置 → 飞书机器人设置”中配置"
+                )
                 return
 
             # 获取车辆编号
@@ -13522,10 +13619,25 @@ class NotepadApp(QMainWindow):
             with urllib.request.urlopen(req, timeout=10) as response:
                 response_body = response.read().decode('utf-8')
 
-                if response.status == 200:
+                try:
+                    response_data = json.loads(response_body)
+                except (json.JSONDecodeError, TypeError):
+                    response_data = {}
+                result_code = response_data.get(
+                    'code', response_data.get('StatusCode')
+                )
+                result_message = response_data.get(
+                    'msg', response_data.get('StatusMessage', '')
+                )
+
+                if response.status == 200 and result_code in (0, '0'):
                     self.append_log(f"[飞书] 已发送消息: {message_text}")
                 else:
-                    self.append_log(f"[飞书] 发送失败: HTTP {response.status}")
+                    detail = result_message or response_body or "未知错误"
+                    self.append_log(
+                        f"[飞书] 发送失败: HTTP {response.status}, "
+                        f"code={result_code}, {detail}"
+                    )
 
         except Exception as e:
             self.append_log(f"[飞书] 发送异常: {str(e)}")

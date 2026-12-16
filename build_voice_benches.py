@@ -59,7 +59,10 @@ BENCHES = {
             "fill_lang",
             "glossary",
             "sounddevice",
+            "miniaudio",
         ),
+        # miniaudio 是单文件模块（miniaudio.py + _miniaudio.pyd），
+        # hidden_import 会让 PyInstaller 正确分析并收集它；collect-all 只用于包。
         "collect_all": ("edge_tts",),
     },
 }
